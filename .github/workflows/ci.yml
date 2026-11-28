@@ -18,7 +18,7 @@ jobs:
       checks: write
       pull-requests: write
       packages: read
-    uses: hwinther/reusable-workflows/.github/workflows/pr-build.yml@6b6810e17143f38ac9dc0f84d504e7ff08b1d2bf # v2.26.0
+    uses: hwinther/reusable-workflows/.github/workflows/pr-build.yml@533b9a2bdab2bc3b0b8b7b9ff673330932bd9641 # v2.47.0
     if: ${{ github.event_name != 'pull_request' || github.event.pull_request.draft == false }}
     secrets:
       # pr-build.yml declares only these two (both required: false; each falls back
@@ -26,6 +26,7 @@ jobs:
       npm_auth_token: ${{ secrets.npm_auth_token }}
       nuget_auth_token: ${{ secrets.nuget_auth_token }}
     with:
+      pr_report_enabled: true
       node_enabled: true
       node_version: "26.x"
       node_working_directory: "src/frontend"
