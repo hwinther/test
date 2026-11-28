@@ -33,7 +33,7 @@ jobs:
     steps:
       - name: Changed files
         id: changed
-        uses: hwinther/reusable-workflows/.github/actions/changed-files@05d82fa2339b2085bae78c0faa55083c86e5da2e # v2.38.0
+        uses: hwinther/reusable-workflows/.github/actions/changed-files@533b9a2bdab2bc3b0b8b7b9ff673330932bd9641 # v2.47.0
         with:
           patterns: |
             # deploy/ too: a PR labelled deploy-feature previews its manifest changes.
@@ -66,13 +66,14 @@ jobs:
       checks: write
       pull-requests: write
       packages: read
-    uses: hwinther/reusable-workflows/.github/workflows/pr-build.yml@6b6810e17143f38ac9dc0f84d504e7ff08b1d2bf # v2.26.0
+    uses: hwinther/reusable-workflows/.github/workflows/pr-build.yml@533b9a2bdab2bc3b0b8b7b9ff673330932bd9641 # v2.47.0
     secrets:
       # pr-build.yml declares only these two (both required: false; each falls back
       # to GITHUB_TOKEN when unset). GITHUB_TOKEN is auto-provided, not forwarded.
       npm_auth_token: ${{ secrets.npm_auth_token }}
       nuget_auth_token: ${{ secrets.nuget_auth_token }}
     with:
+      pr_report_enabled: true
       node_enabled: true
       node_version: "26.x"
       node_working_directory: "src/frontend"
@@ -92,7 +93,7 @@ jobs:
     permissions:
       contents: read
       packages: write
-    uses: hwinther/reusable-workflows/.github/workflows/build-image-dotnet.yml@6b6810e17143f38ac9dc0f84d504e7ff08b1d2bf # v2.26.0
+    uses: hwinther/reusable-workflows/.github/workflows/build-image-dotnet.yml@533b9a2bdab2bc3b0b8b7b9ff673330932bd9641 # v2.47.0
     with:
       dotnet_version: 11.0.x
       solution_path: src/backend
@@ -107,7 +108,7 @@ jobs:
     permissions:
       contents: read
       packages: write
-    uses: hwinther/reusable-workflows/.github/workflows/build-image-docker.yml@6b6810e17143f38ac9dc0f84d504e7ff08b1d2bf # v2.26.0
+    uses: hwinther/reusable-workflows/.github/workflows/build-image-docker.yml@533b9a2bdab2bc3b0b8b7b9ff673330932bd9641 # v2.47.0
     with:
       container_registry: ghcr.io
       container_image_name_postfix: frontend
@@ -123,8 +124,9 @@ jobs:
       actions: read
       security-events: write
       pull-requests: write
-    uses: hwinther/reusable-workflows/.github/workflows/scan-image.yml@6b6810e17143f38ac9dc0f84d504e7ff08b1d2bf # v2.26.0
+    uses: hwinther/reusable-workflows/.github/workflows/scan-image.yml@533b9a2bdab2bc3b0b8b7b9ff673330932bd9641 # v2.47.0
     with:
+      pr_report_enabled: true
       image: ${{ needs.api.outputs.image }}
       container_image_name_postfix: api
       grype_fail_build: auto
@@ -137,8 +139,9 @@ jobs:
       actions: read
       security-events: write
       pull-requests: write
-    uses: hwinther/reusable-workflows/.github/workflows/scan-image.yml@6b6810e17143f38ac9dc0f84d504e7ff08b1d2bf # v2.26.0
+    uses: hwinther/reusable-workflows/.github/workflows/scan-image.yml@533b9a2bdab2bc3b0b8b7b9ff673330932bd9641 # v2.47.0
     with:
+      pr_report_enabled: true
       image: ${{ needs.frontend.outputs.image }}
       container_image_name_postfix: frontend
       grype_fail_build: auto
@@ -176,7 +179,7 @@ jobs:
     permissions:
       contents: read
       packages: write
-    uses: hwinther/reusable-workflows/.github/workflows/build-image-docker.yml@6b6810e17143f38ac9dc0f84d504e7ff08b1d2bf # v2.26.0
+    uses: hwinther/reusable-workflows/.github/workflows/build-image-docker.yml@533b9a2bdab2bc3b0b8b7b9ff673330932bd9641 # v2.47.0
     with:
       container_registry: ghcr.io
       container_image_name_postfix: e2e
@@ -194,8 +197,9 @@ jobs:
       # playwright-e2e.yml fetches artifact hand-offs via `gh run download` (Actions REST API),
       # which requires actions: read on the workflow token.
       actions: read
-    uses: hwinther/reusable-workflows/.github/workflows/playwright-e2e.yml@56a8121d7a91b3c48c444c7b3fde8d0801320f08 # v2.35.0
+    uses: hwinther/reusable-workflows/.github/workflows/playwright-e2e.yml@533b9a2bdab2bc3b0b8b7b9ff673330932bd9641 # v2.47.0
     with:
+      pr_report_enabled: true
       compose_file: docker-compose.e2e.yml
       # The suite runs from the e2e image as a compose service (chromium only, as before), not with
       # Node and browsers on the runner: the same `docker compose --profile e2e run --rm playwright`
@@ -203,7 +207,7 @@ jobs:
       compose_playwright_service: playwright
       playwright_working_directory: tests/e2e
       # The api and SSR frontend trace to the stack's collector; API requests and SQL queries over
-      # 2 s are reported in the job summary and the PR comment.
+      # 2 s are reported in the job summary and the PR report.
       otel_traces_file: tests/e2e/otel-out/traces.jsonl
       slow_span_threshold_ms: 2000
       report_paths_json: '["playwright-report","test-results","otel-out"]'
@@ -215,9 +219,8 @@ jobs:
          "FRONTEND_IMAGE":"${{ needs.frontend.outputs.image }}",
          "E2E_IMAGE":"${{ needs.e2e-image.outputs.image }}"}
 
-
   # Unit (vitest) and e2e line coverage of the frontend and the two merged, as a job summary and a
-  # sticky PR comment; informational. On main the unit coverage comes from the unit job's quality-node
+  # section of the PR report; informational. On main the unit coverage comes from the unit job's quality-node
   # artifact, on pull requests (no unit job) from running the unit tests here.
   coverage-summary:
     needs: [unit, e2e]
@@ -225,8 +228,9 @@ jobs:
     permissions:
       contents: read
       pull-requests: write
-    uses: hwinther/reusable-workflows/.github/workflows/e2e-coverage-summary.yml@56a8121d7a91b3c48c444c7b3fde8d0801320f08 # v2.35.0
+    uses: hwinther/reusable-workflows/.github/workflows/e2e-coverage-summary.yml@533b9a2bdab2bc3b0b8b7b9ff673330932bd9641 # v2.47.0
     with:
+      pr_report_enabled: true
       source_root: src/frontend
       source_dirs: app
       unit_label: Unit (vitest)
@@ -246,7 +250,7 @@ jobs:
       id-token: write
       attestations: write
       actions: read
-    uses: hwinther/reusable-workflows/.github/workflows/image-push.yml@6b6810e17143f38ac9dc0f84d504e7ff08b1d2bf # v2.26.0
+    uses: hwinther/reusable-workflows/.github/workflows/image-push.yml@533b9a2bdab2bc3b0b8b7b9ff673330932bd9641 # v2.47.0
     with:
       container_registry: ghcr.io
       container_image_name_postfix: api
@@ -268,7 +272,7 @@ jobs:
       id-token: write
       attestations: write
       actions: read
-    uses: hwinther/reusable-workflows/.github/workflows/image-push.yml@6b6810e17143f38ac9dc0f84d504e7ff08b1d2bf # v2.26.0
+    uses: hwinther/reusable-workflows/.github/workflows/image-push.yml@533b9a2bdab2bc3b0b8b7b9ff673330932bd9641 # v2.47.0
     with:
       container_registry: ghcr.io
       container_image_name_postfix: frontend
@@ -307,7 +311,7 @@ jobs:
 
       - name: Render, validate, push and sign
         id: push
-        uses: hwinther/reusable-workflows/.github/actions/manifests@1fa5882e8aa1048af78492baf016f5a7b310be11 # v2.29.0
+        uses: hwinther/reusable-workflows/.github/actions/manifests@533b9a2bdab2bc3b0b8b7b9ff673330932bd9641 # v2.47.0
         with:
           mode: push
           artifact: ghcr.io/hwinther/test/manifests
@@ -336,7 +340,7 @@ jobs:
     permissions:
       contents: read
       pull-requests: write
-    uses: hwinther/reusable-workflows/.github/workflows/gitops-preview-upsert.yml@6b6810e17143f38ac9dc0f84d504e7ff08b1d2bf # v2.26.0
+    uses: hwinther/reusable-workflows/.github/workflows/gitops-preview-upsert.yml@533b9a2bdab2bc3b0b8b7b9ff673330932bd9641 # v2.47.0
     with:
       target_repo: hwinther/proxmox
       preview_base_path: clusters/production/apps/previews/test
@@ -361,7 +365,7 @@ jobs:
       pull-requests: write
     steps:
       - name: Post or update preview-URL sticky comment
-        uses: hwinther/reusable-workflows/.github/actions/sticky-pr-comment@5ba6e5a72dec8dcd121cc864279889bb2fa6ed73 # v2.31.0
+        uses: hwinther/reusable-workflows/.github/actions/sticky-pr-comment@533b9a2bdab2bc3b0b8b7b9ff673330932bd9641 # v2.47.0
         with:
           github_token: ${{ github.token }}
           comment_identifier: test-preview-env
@@ -389,7 +393,7 @@ jobs:
       contents: read
       packages: write
       id-token: write
-    uses: hwinther/reusable-workflows/.github/workflows/quality-artifact.yml@56a8121d7a91b3c48c444c7b3fde8d0801320f08 # v2.35.0
+    uses: hwinther/reusable-workflows/.github/workflows/quality-artifact.yml@533b9a2bdab2bc3b0b8b7b9ff673330932bd9641 # v2.47.0
     with:
       tags: |
         ${{ needs.main-tag.outputs.tag }}
