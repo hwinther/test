@@ -5,7 +5,10 @@ on:
   pull_request:
     branches:
       - main
-    types: [opened, reopened, labeled, synchronize, ready_for_review]
+    # Not labeled: each label would start another run on the same commit, and GitHub blocks the PR when
+    # the newest run was cancelled or skipped, even if e2e-required passed in an older one. After adding
+    # deploy-feature, push a commit or close and reopen the PR to start the preview.
+    types: [opened, reopened, synchronize, ready_for_review]
   push:
     branches:
       - main
