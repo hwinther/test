@@ -1,0 +1,59 @@
+# Temporary: compares the gitversion action on GitVersion 6.8 (reusable-workflows v2.47.1) with the
+# GitVersion 7 branch (hwinther/reusable-workflows#300). Delete with the PR; do not merge.
+name: GitVersion 7 compare
+
+on:
+  pull_request:
+  push:
+    branches: [test/gitversion7-compare]
+
+permissions: {}
+
+jobs:
+  compare:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: v6.8 default
+            new: false
+            override: ''
+          - name: v7 default
+            new: true
+            override: ''
+          - name: v6.8 tag-prefix
+            new: false
+            override: tag-prefix=test-v
+          - name: v7 tag-prefix
+            new: true
+            override: tag-prefix=test-v
+    steps:
+      - name: GitVersion 6.8 (v2.47.1)
+        if: ${{ !matrix.new }}
+        id: old
+        uses: hwinther/reusable-workflows/.github/actions/gitversion@f1d9dccb1a9cc008789f09f1cc578960282e8c0d # v2.47.1
+        with:
+          container_image_name: hwinther/test/compare
+          override_config: ${{ matrix.override }}
+
+      - name: GitVersion 7 (#300)
+        if: ${{ matrix.new }}
+        id: new
+        uses: hwinther/reusable-workflows/.github/actions/gitversion@852ccd3a13ed4c15d92c1954865f4b138730daff # feat/gitversion-7
+        with:
+          container_image_name: hwinther/test/compare
+          override_config: ${{ matrix.override }}
+
+      - name: Show outputs
+        env:
+          VERSION: ${{ steps.old.outputs.version || steps.new.outputs.version }}
+          SEMVER: ${{ steps.old.outputs.git_version_semver || steps.new.outputs.git_version_semver }}
+          MMP: ${{ steps.old.outputs.git_version_major_minor_patch || steps.new.outputs.git_version_major_minor_patch }}
+          TAGS: ${{ steps.old.outputs.image_tags || steps.new.outputs.image_tags }}
+          ALPHA: ${{ steps.old.outputs.is_alpha || steps.new.outputs.is_alpha }}
+        run: |
+          printf 'version=%s\nsemver=%s\nmajorMinorPatch=%s\nimage_tags=%s\nis_alpha=%s\n' "$VERSION" "$SEMVER" "$MMP" "$TAGS" "$ALPHA" | tee -a "$GITHUB_STEP_SUMMARY"
