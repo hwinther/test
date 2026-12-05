@@ -2,7 +2,7 @@
   "platformOptions": {
     "Coverlet": {
       "include": "[WebApi]*,[ApiClient]*",
-      "excludeByFile": "**/Migrations/*.cs",
+      "excludeByFile": "**/Migrations/*.cs,**/obj/**,**/*.g.cs",
       "excludeByAttribute": "ExcludeFromCodeCoverage,ExcludeFromCodeCoverageAttribute,GeneratedCodeAttribute,CompilerGeneratedAttribute"
     }
   }
