@@ -38,7 +38,7 @@
       "rollForward": false
     },
     "refitter": {
-      "version": "2.4.1",
+      "version": "2.4.4",
       "commands": [
         "refitter"
       ],
