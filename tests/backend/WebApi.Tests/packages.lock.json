@@ -642,19 +642,19 @@
       },
       "RabbitMQ.Client": {
         "type": "Transitive",
-        "resolved": "7.2.2",
-        "contentHash": "k4b6RnTXpLbsF96V93ooNYxgPMnoA2tEm24B6AXNJr1mG8wwNYdA1XJtgU66L5xqeGyveS7SJriRzlX3cbqQNA==",
+        "resolved": "7.3.0",
+        "contentHash": "6bAg8jxUdOw6exxmaOIpE9QiNr8+rUAaJZrAezxf3RaRJ+YnHgOh7pqqsMaTNHPL7wj8FSNAOtzGoWxSHuqsqw==",
         "dependencies": {
           "System.Threading.RateLimiting": "8.0.0"
         }
       },
       "RabbitMQ.Client.OpenTelemetry": {
         "type": "Transitive",
-        "resolved": "1.0.0-rc.2",
-        "contentHash": "fVjEZ8DsLDw3EEp/Q5XGFhk7Rvluh32n+38kyBcCdZu/F7cOuj6ETo+pYMhXHtcKGk856sEEOaEWR+alsETv9w==",
+        "resolved": "1.0.0-rc.3",
+        "contentHash": "dZp5wFm45RCXZXsQyfEsfY9KCtIMIA0cY8HvT30W+JURDAmqAVt49AW7YVhDaxC4IQsxE+bWNdWwGPUw7fcQzA==",
         "dependencies": {
-          "OpenTelemetry.Api": "1.9.0",
-          "RabbitMQ.Client": "7.2.0"
+          "OpenTelemetry.Api": "1.15.3",
+          "RabbitMQ.Client": "7.3.0"
         }
       },
       "RESPite": {
@@ -837,8 +837,8 @@
           "OpenTelemetry.Instrumentation.EntityFrameworkCore": "[1.20.1-beta.1, )",
           "OpenTelemetry.Instrumentation.Http": "[1.21.0, )",
           "OpenTelemetry.Instrumentation.Runtime": "[1.21.0, )",
-          "RabbitMQ.Client": "[7.2.2, )",
-          "RabbitMQ.Client.OpenTelemetry": "[1.0.0-rc.2, )",
+          "RabbitMQ.Client": "[7.3.0, )",
+          "RabbitMQ.Client.OpenTelemetry": "[1.0.0-rc.3, )",
           "StackExchange.Redis": "[3.4.35, )",
           "Swashbuckle.AspNetCore": "[11.0.1, )",
           "Swashbuckle.AspNetCore.ReDoc": "[11.0.1, )"
