@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.Diagnostics.CodeAnalysis;
 using WebApi.Database;
 
 namespace WebApi.Entities;
@@ -12,6 +13,8 @@ public record PostDto : IPost, IValidatableObject
     ///     Gets or sets the unique identifier for the post.
     /// </summary>
     /// <example>1</example>
+    [SuppressMessage("Major Code Smell", "S6964:Value type property used as input in a controller action should be nullable, required or annotated with the JsonRequiredAttribute",
+        Justification = "An omitted or 0 PostId means create: the repository adds when it is 0 and updates otherwise, and the frontend leaves it out on create. required, nullable or [JsonRequired] would change the API contract.")]
     public int PostId { get; set; }
 
     /// <summary>
