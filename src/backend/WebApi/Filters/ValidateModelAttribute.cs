@@ -7,6 +7,7 @@ namespace WebApi.Filters;
 ///     An action filter attribute that validates the model state before the action method is executed.
 ///     If the model state is invalid, it returns a BadRequestObjectResult with the model state errors.
 /// </summary>
+[AttributeUsage(AttributeTargets.Class | AttributeTargets.Method, AllowMultiple = true, Inherited = true)]
 public class ValidateModelAttribute : ActionFilterAttribute
 {
     /// <inheritdoc />

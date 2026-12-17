@@ -5,6 +5,10 @@ namespace WebApi.Tests.Entities;
 public class BaseDtoValidationTests<T>
     where T : IValidatableObject
 {
+    protected BaseDtoValidationTests()
+    {
+    }
+
     protected static void Validate_ReturnsValidationError(T dto, string expectedErrorMessage)
     {
         // Arrange
