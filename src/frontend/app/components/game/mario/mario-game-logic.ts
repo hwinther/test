@@ -1,4 +1,3 @@
-/* eslint-disable sonarjs/pseudo-random */
 import type { LevelData } from './level-format'
 import type { Enemy, Fireball, GameInputSnapshot, LevelTheme, MarioGameState, Player, SpriteTheme } from './mario-types'
 
