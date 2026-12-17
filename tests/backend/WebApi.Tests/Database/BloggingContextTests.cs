@@ -8,7 +8,7 @@ using WebApi.Repository;
 namespace WebApi.Tests.Database;
 
 [Collection("BloggingContext")]
-public class BloggingContextTests : IAsyncLifetime, IAsyncDisposable
+public class BloggingContextTests : IAsyncLifetime
 {
     private BloggingContext _context = null!;
     private PostgreSqlDefaultConfiguration _postgreSqlContainer = null!;
