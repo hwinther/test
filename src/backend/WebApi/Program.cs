@@ -225,7 +225,7 @@ if (!app.Environment.IsEnvironment("Swagger") && !EF.IsDesignTime)
     {
         using var serviceScope = app.Services.CreateScope();
         var bloggingContext = serviceScope.ServiceProvider.GetRequiredService<BloggingContext>();
-        bloggingContext.Database.Migrate();
+        await bloggingContext.Database.MigrateAsync();
     }
     catch (Exception exception)
     {
@@ -257,7 +257,7 @@ app.MapHub<ChatHub>("/hubs/chat")
 
 app.MapHealthChecks("/healthz");
 
-app.Run();
+await app.RunAsync();
 
 /// <summary>
 ///     Test visibility class
@@ -265,5 +265,10 @@ app.Run();
 [ExcludeFromCodeCoverage]
 public partial class Program
 {
-    // For test visibility
+    /// <summary>
+    ///     Protected constructor for test visibility (WebApplicationFactory&lt;Program&gt;).
+    /// </summary>
+    protected Program()
+    {
+    }
 }

@@ -9,7 +9,7 @@ using WebApi.Messaging;
 namespace WebApi.Tests.Messaging;
 
 [Collection("RabbitMq")]
-public class RabbitMqTests : IAsyncLifetime, IAsyncDisposable
+public class RabbitMqTests : IAsyncLifetime
 {
     private readonly RabbitMqContainer _rabbitMqContainer = new RabbitMqBuilder("rabbitmq:4.2-management-alpine").Build();
     private Activity _unitTestActivity = null!;

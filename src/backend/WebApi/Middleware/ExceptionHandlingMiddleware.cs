@@ -51,6 +51,6 @@ public class ExceptionHandlingMiddleware(ILogger<ExceptionHandlingMiddleware> lo
 
         context.Response.ContentType = "application/json";
         context.Response.StatusCode = problemDetails.Status ?? 500;
-        await context.Response.WriteAsJsonAsync(problemDetails);
+        await context.Response.WriteAsJsonAsync(problemDetails, context.RequestAborted);
     }
 }

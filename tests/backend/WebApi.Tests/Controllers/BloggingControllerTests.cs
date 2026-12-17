@@ -41,7 +41,7 @@ public class BloggingControllerTests
         Assert.NotNull(ok.Value);
         var returnedBlogs = ok.Value;
         Assert.NotNull(returnedBlogs);
-        Assert.Equal(2, returnedBlogs.Count());
+        Assert.Equal(2, returnedBlogs.Count);
         _loggerMock.VerifyLog(LogLevel.Information, Times.Once(), "GetBlogs was called");
         _loggerMock.VerifyNoError();
     }
@@ -154,7 +154,7 @@ public class BloggingControllerTests
         Assert.NotNull(ok.Value);
         var returnedPosts = ok.Value;
         Assert.NotNull(returnedPosts);
-        Assert.Equal(2, returnedPosts.Count());
+        Assert.Equal(2, returnedPosts.Count);
         _loggerMock.VerifyLog(LogLevel.Information, Times.Once(), "GetPosts was called with id 1");
         _loggerMock.VerifyNoError();
     }
