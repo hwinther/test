@@ -69,5 +69,10 @@
     "vite": "8.4.0",
     "vite-plugin-mkcert": "2.1.0",
     "vitest": "5.1.0"
+  },
+  "overrides": {
+    "gaxios": {
+      "rimraf": "6.1.6"
+    }
   }
 }
