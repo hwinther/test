@@ -163,18 +163,18 @@
       },
       "RabbitMQ.Client": {
         "type": "Direct",
-        "requested": "[7.3.0, )",
-        "resolved": "7.3.0",
-        "contentHash": "6bAg8jxUdOw6exxmaOIpE9QiNr8+rUAaJZrAezxf3RaRJ+YnHgOh7pqqsMaTNHPL7wj8FSNAOtzGoWxSHuqsqw=="
+        "requested": "[7.3.1, )",
+        "resolved": "7.3.1",
+        "contentHash": "7T1rw7ufRTmQlnGMDDo94P9FkHuGID3h8M5s/slOgRQPc0XMnh5fSxl/epAwT31fFJ2G5wFCD+1P8KkhWQO2FA=="
       },
       "RabbitMQ.Client.OpenTelemetry": {
         "type": "Direct",
-        "requested": "[1.0.0-rc.3, )",
-        "resolved": "1.0.0-rc.3",
-        "contentHash": "dZp5wFm45RCXZXsQyfEsfY9KCtIMIA0cY8HvT30W+JURDAmqAVt49AW7YVhDaxC4IQsxE+bWNdWwGPUw7fcQzA==",
+        "requested": "[1.0.0-rc.4, )",
+        "resolved": "1.0.0-rc.4",
+        "contentHash": "/CrPXjaX2pZDWN1TqbT8uJMC5k7/AHyA4i+yahw9jvno9CWVsJDUnahRHpnO/Wn+Qf5dyGh7CfTKYwAe5/ieug==",
         "dependencies": {
           "OpenTelemetry.Api": "1.15.3",
-          "RabbitMQ.Client": "7.3.0"
+          "RabbitMQ.Client": "7.3.1"
         }
       },
       "SonarAnalyzer.CSharp": {
