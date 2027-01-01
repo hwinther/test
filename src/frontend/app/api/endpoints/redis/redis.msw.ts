@@ -1,31 +1,29 @@
 //@ts-nocheck
-import { faker } from '@faker-js/faker'
-
 import { HttpResponse, delay, http } from 'msw'
-import type { RequestHandlerOptions } from 'msw'
+import type { HttpResponseResolver, RequestHandlerOptions } from 'msw'
 
 import type { RedisCounter } from '../../models'
 
 export const getGetCounterResponseMock = (
   overrideResponse: Partial<Extract<RedisCounter, object>> = {},
-): RedisCounter => ({ value: faker.number.int(), ...overrideResponse })
+): RedisCounter => ({ value: 42, ...overrideResponse })
 
 export const getIncrementCounterResponseMock = (
   overrideResponse: Partial<Extract<RedisCounter, object>> = {},
-): RedisCounter => ({ value: faker.number.int(), ...overrideResponse })
+): RedisCounter => ({ value: 42, ...overrideResponse })
 
 export const getResetCounterResponseMock = (
   overrideResponse: Partial<Extract<RedisCounter, object>> = {},
-): RedisCounter => ({ value: faker.number.int(), ...overrideResponse })
+): RedisCounter => ({ value: 42, ...overrideResponse })
 
 export const getGetCounterMockHandler = (
   overrideResponse?:
-    RedisCounter | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<RedisCounter> | RedisCounter),
+    RedisCounter | ((info: Parameters<HttpResponseResolver>[0]) => Promise<RedisCounter> | RedisCounter),
   options?: RequestHandlerOptions,
 ) => {
   return http.get(
     '*/api/v1/Redis/counter',
-    async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
+    async (info: Parameters<HttpResponseResolver>[0]) => {
       await delay(1000)
 
       return HttpResponse.json(
@@ -43,12 +41,12 @@ export const getGetCounterMockHandler = (
 
 export const getIncrementCounterMockHandler = (
   overrideResponse?:
-    RedisCounter | ((info: Parameters<Parameters<typeof http.post>[1]>[0]) => Promise<RedisCounter> | RedisCounter),
+    RedisCounter | ((info: Parameters<HttpResponseResolver>[0]) => Promise<RedisCounter> | RedisCounter),
   options?: RequestHandlerOptions,
 ) => {
   return http.post(
     '*/api/v1/Redis/counter',
-    async (info: Parameters<Parameters<typeof http.post>[1]>[0]) => {
+    async (info: Parameters<HttpResponseResolver>[0]) => {
       await delay(1000)
 
       return HttpResponse.json(
@@ -66,12 +64,12 @@ export const getIncrementCounterMockHandler = (
 
 export const getResetCounterMockHandler = (
   overrideResponse?:
-    RedisCounter | ((info: Parameters<Parameters<typeof http.delete>[1]>[0]) => Promise<RedisCounter> | RedisCounter),
+    RedisCounter | ((info: Parameters<HttpResponseResolver>[0]) => Promise<RedisCounter> | RedisCounter),
   options?: RequestHandlerOptions,
 ) => {
   return http.delete(
     '*/api/v1/Redis/counter',
-    async (info: Parameters<Parameters<typeof http.delete>[1]>[0]) => {
+    async (info: Parameters<HttpResponseResolver>[0]) => {
       await delay(1000)
 
       return HttpResponse.json(

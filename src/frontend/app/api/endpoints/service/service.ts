@@ -19,9 +19,21 @@ import type { ErrorType } from '../../mutators/custom-instance'
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1]
 
-/**
- * @summary Returns ok
- */
+const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
+  const result = { queryKey } as T & { queryKey: K }
+  for (const key of Object.keys(query)) {
+    // The explicit queryKey always wins, matching the previous
+    // `{ ...query, queryKey }` spread where it was set last.
+    if (key === 'queryKey') continue
+    Object.defineProperty(result, key, {
+      enumerable: true,
+      configurable: true,
+      get: () => (query as Record<string, unknown>)[key],
+    })
+  }
+  return result
+}
+
 export type pingResponse200 = {
   data: StringGenericValue
   status: 200
@@ -45,7 +57,10 @@ export const getPingUrl = () => {
   return `/api/v1/Service/ping`
 }
 
-export const ping = async (options?: RequestInit): Promise<pingResponse> => {
+/**
+ * @summary Returns ok
+ */
+export const ping = async (options?: Parameters<typeof customInstance>[1]): Promise<pingResponse> => {
   return customInstance<pingResponse>(getPingUrl(), {
     ...options,
     method: 'GET',
@@ -53,7 +68,8 @@ export const ping = async (options?: RequestInit): Promise<pingResponse> => {
 }
 
 export const getPingQueryKey = () => {
-  return [`/api/v1/Service/ping`] as const
+  const queryKey = [`/api/v1/Service/ping`] as const
+  return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof ping>>, ErrorType<void>>
 }
 
 export const getPingQueryOptions = <TData = Awaited<ReturnType<typeof ping>>, TError = ErrorType<void>>(options?: {
@@ -67,13 +83,14 @@ export const getPingQueryOptions = <TData = Awaited<ReturnType<typeof ping>>, TE
   const queryFn: QueryFunction<Awaited<ReturnType<typeof ping>>> = ({ signal }) => ping({ signal, ...requestOptions })
 
   return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<Awaited<ReturnType<typeof ping>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ping>>, TError>
   }
 }
 
 export type PingQueryResult = NonNullable<Awaited<ReturnType<typeof ping>>>
 export type PingQueryError = ErrorType<void>
 
+/** @summary Returns ok */
 export function usePing<TData = Awaited<ReturnType<typeof ping>>, TError = ErrorType<void>>(
   options: {
     query: Partial<UseQueryOptions<Awaited<ReturnType<typeof ping>>, TError, TData>> &
@@ -84,7 +101,8 @@ export function usePing<TData = Awaited<ReturnType<typeof ping>>, TError = Error
     request?: SecondParameter<typeof customInstance>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ping>>, TError> }
+/** @summary Returns ok */
 export function usePing<TData = Awaited<ReturnType<typeof ping>>, TError = ErrorType<void>>(
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof ping>>, TError, TData>> &
@@ -95,37 +113,32 @@ export function usePing<TData = Awaited<ReturnType<typeof ping>>, TError = Error
     request?: SecondParameter<typeof customInstance>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ping>>, TError> }
+/** @summary Returns ok */
 export function usePing<TData = Awaited<ReturnType<typeof ping>>, TError = ErrorType<void>>(
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof ping>>, TError, TData>>
     request?: SecondParameter<typeof customInstance>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Returns ok
- */
-
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ping>>, TError> }
+/** @summary Returns ok */
 export function usePing<TData = Awaited<ReturnType<typeof ping>>, TError = ErrorType<void>>(
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof ping>>, TError, TData>>
     request?: SecondParameter<typeof customInstance>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ping>>, TError> } {
   const queryOptions = getPingQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ping>>, TError>
   }
 
-  return { ...query, queryKey: queryOptions.queryKey }
+  return withQueryKey(query, queryOptions.queryKey)
 }
 
-/**
- * @summary Returns version
- */
 export type versionResponse200 = {
   data: VersionInformation
   status: 200
@@ -149,7 +162,10 @@ export const getVersionUrl = () => {
   return `/api/v1/Service/version`
 }
 
-export const version = async (options?: RequestInit): Promise<versionResponse> => {
+/**
+ * @summary Returns version
+ */
+export const version = async (options?: Parameters<typeof customInstance>[1]): Promise<versionResponse> => {
   return customInstance<versionResponse>(getVersionUrl(), {
     ...options,
     method: 'GET',
@@ -157,7 +173,8 @@ export const version = async (options?: RequestInit): Promise<versionResponse> =
 }
 
 export const getVersionQueryKey = () => {
-  return [`/api/v1/Service/version`] as const
+  const queryKey = [`/api/v1/Service/version`] as const
+  return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof version>>, ErrorType<void>>
 }
 
 export const getVersionQueryOptions = <
@@ -178,12 +195,13 @@ export const getVersionQueryOptions = <
     Awaited<ReturnType<typeof version>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof version>>, TError> }
 }
 
 export type VersionQueryResult = NonNullable<Awaited<ReturnType<typeof version>>>
 export type VersionQueryError = ErrorType<void>
 
+/** @summary Returns version */
 export function useVersion<TData = Awaited<ReturnType<typeof version>>, TError = ErrorType<void>>(
   options: {
     query: Partial<UseQueryOptions<Awaited<ReturnType<typeof version>>, TError, TData>> &
@@ -194,7 +212,8 @@ export function useVersion<TData = Awaited<ReturnType<typeof version>>, TError =
     request?: SecondParameter<typeof customInstance>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof version>>, TError> }
+/** @summary Returns version */
 export function useVersion<TData = Awaited<ReturnType<typeof version>>, TError = ErrorType<void>>(
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof version>>, TError, TData>> &
@@ -205,37 +224,32 @@ export function useVersion<TData = Awaited<ReturnType<typeof version>>, TError =
     request?: SecondParameter<typeof customInstance>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof version>>, TError> }
+/** @summary Returns version */
 export function useVersion<TData = Awaited<ReturnType<typeof version>>, TError = ErrorType<void>>(
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof version>>, TError, TData>>
     request?: SecondParameter<typeof customInstance>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Returns version
- */
-
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof version>>, TError> }
+/** @summary Returns version */
 export function useVersion<TData = Awaited<ReturnType<typeof version>>, TError = ErrorType<void>>(
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof version>>, TError, TData>>
     request?: SecondParameter<typeof customInstance>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof version>>, TError> } {
   const queryOptions = getVersionQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof version>>, TError>
   }
 
-  return { ...query, queryKey: queryOptions.queryKey }
+  return withQueryKey(query, queryOptions.queryKey)
 }
 
-/**
- * @summary Returns the connection status of downstream services (PostgreSQL and RabbitMQ).
- */
 export type statusResponse200 = {
   data: ServiceStatus
   status: 200
@@ -259,7 +273,10 @@ export const getStatusUrl = () => {
   return `/api/v1/Service/status`
 }
 
-export const status = async (options?: RequestInit): Promise<statusResponse> => {
+/**
+ * @summary Returns the connection status of downstream services (PostgreSQL and RabbitMQ).
+ */
+export const status = async (options?: Parameters<typeof customInstance>[1]): Promise<statusResponse> => {
   return customInstance<statusResponse>(getStatusUrl(), {
     ...options,
     method: 'GET',
@@ -267,7 +284,8 @@ export const status = async (options?: RequestInit): Promise<statusResponse> => 
 }
 
 export const getStatusQueryKey = () => {
-  return [`/api/v1/Service/status`] as const
+  const queryKey = [`/api/v1/Service/status`] as const
+  return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof status>>, ErrorType<void>>
 }
 
 export const getStatusQueryOptions = <TData = Awaited<ReturnType<typeof status>>, TError = ErrorType<void>>(options?: {
@@ -285,12 +303,13 @@ export const getStatusQueryOptions = <TData = Awaited<ReturnType<typeof status>>
     Awaited<ReturnType<typeof status>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof status>>, TError> }
 }
 
 export type StatusQueryResult = NonNullable<Awaited<ReturnType<typeof status>>>
 export type StatusQueryError = ErrorType<void>
 
+/** @summary Returns the connection status of downstream services (PostgreSQL and RabbitMQ). */
 export function useStatus<TData = Awaited<ReturnType<typeof status>>, TError = ErrorType<void>>(
   options: {
     query: Partial<UseQueryOptions<Awaited<ReturnType<typeof status>>, TError, TData>> &
@@ -301,7 +320,8 @@ export function useStatus<TData = Awaited<ReturnType<typeof status>>, TError = E
     request?: SecondParameter<typeof customInstance>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof status>>, TError> }
+/** @summary Returns the connection status of downstream services (PostgreSQL and RabbitMQ). */
 export function useStatus<TData = Awaited<ReturnType<typeof status>>, TError = ErrorType<void>>(
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof status>>, TError, TData>> &
@@ -312,30 +332,28 @@ export function useStatus<TData = Awaited<ReturnType<typeof status>>, TError = E
     request?: SecondParameter<typeof customInstance>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof status>>, TError> }
+/** @summary Returns the connection status of downstream services (PostgreSQL and RabbitMQ). */
 export function useStatus<TData = Awaited<ReturnType<typeof status>>, TError = ErrorType<void>>(
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof status>>, TError, TData>>
     request?: SecondParameter<typeof customInstance>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Returns the connection status of downstream services (PostgreSQL and RabbitMQ).
- */
-
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof status>>, TError> }
+/** @summary Returns the connection status of downstream services (PostgreSQL and RabbitMQ). */
 export function useStatus<TData = Awaited<ReturnType<typeof status>>, TError = ErrorType<void>>(
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof status>>, TError, TData>>
     request?: SecondParameter<typeof customInstance>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof status>>, TError> } {
   const queryOptions = getStatusQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof status>>, TError>
   }
 
-  return { ...query, queryKey: queryOptions.queryKey }
+  return withQueryKey(query, queryOptions.queryKey)
 }
