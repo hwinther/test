@@ -12,9 +12,7 @@ export default {
       client: 'react-query',
       indexFiles: true,
       mock: {
-        delay: 1000,
-        type: 'msw',
-        useExamples: true,
+        generators: [{ delay: 1000, type: 'msw', useExamples: true }],
       },
       mode: 'tags-split',
       override: {
@@ -23,11 +21,8 @@ export default {
           name: 'customInstance',
           path: './app/api/mutators/custom-instance.ts',
         },
-        query: {
-          useQuery: true,
-        },
       },
-      prettier: true,
+      formatter: 'prettier',
       schemas: './app/api/models',
       target: './app/api/endpoints/api.ts',
     },

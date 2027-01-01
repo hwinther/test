@@ -2,7 +2,7 @@
 
 /**
  * Represents version information for an assembly, including constants, environment name, version, and informational
-version.
+ * version.
  */
 export interface VersionInformation {
   /**

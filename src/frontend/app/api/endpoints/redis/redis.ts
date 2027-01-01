@@ -22,9 +22,21 @@ import type { ErrorType } from '../../mutators/custom-instance'
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1]
 
-/**
- * @summary Returns the current hit counter value.
- */
+const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
+  const result = { queryKey } as T & { queryKey: K }
+  for (const key of Object.keys(query)) {
+    // The explicit queryKey always wins, matching the previous
+    // `{ ...query, queryKey }` spread where it was set last.
+    if (key === 'queryKey') continue
+    Object.defineProperty(result, key, {
+      enumerable: true,
+      configurable: true,
+      get: () => (query as Record<string, unknown>)[key],
+    })
+  }
+  return result
+}
+
 export type getCounterResponse200 = {
   data: RedisCounter
   status: 200
@@ -48,7 +60,10 @@ export const getGetCounterUrl = () => {
   return `/api/v1/Redis/counter`
 }
 
-export const getCounter = async (options?: RequestInit): Promise<getCounterResponse> => {
+/**
+ * @summary Returns the current hit counter value.
+ */
+export const getCounter = async (options?: Parameters<typeof customInstance>[1]): Promise<getCounterResponse> => {
   return customInstance<getCounterResponse>(getGetCounterUrl(), {
     ...options,
     method: 'GET',
@@ -56,7 +71,8 @@ export const getCounter = async (options?: RequestInit): Promise<getCounterRespo
 }
 
 export const getGetCounterQueryKey = () => {
-  return [`/api/v1/Redis/counter`] as const
+  const queryKey = [`/api/v1/Redis/counter`] as const
+  return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getCounter>>, ErrorType<void>>
 }
 
 export const getGetCounterQueryOptions = <
@@ -77,12 +93,13 @@ export const getGetCounterQueryOptions = <
     Awaited<ReturnType<typeof getCounter>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCounter>>, TError> }
 }
 
 export type GetCounterQueryResult = NonNullable<Awaited<ReturnType<typeof getCounter>>>
 export type GetCounterQueryError = ErrorType<void>
 
+/** @summary Returns the current hit counter value. */
 export function useGetCounter<TData = Awaited<ReturnType<typeof getCounter>>, TError = ErrorType<void>>(
   options: {
     query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCounter>>, TError, TData>> &
@@ -97,7 +114,10 @@ export function useGetCounter<TData = Awaited<ReturnType<typeof getCounter>>, TE
     request?: SecondParameter<typeof customInstance>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCounter>>, TError>
+}
+/** @summary Returns the current hit counter value. */
 export function useGetCounter<TData = Awaited<ReturnType<typeof getCounter>>, TError = ErrorType<void>>(
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCounter>>, TError, TData>> &
@@ -112,37 +132,32 @@ export function useGetCounter<TData = Awaited<ReturnType<typeof getCounter>>, TE
     request?: SecondParameter<typeof customInstance>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCounter>>, TError> }
+/** @summary Returns the current hit counter value. */
 export function useGetCounter<TData = Awaited<ReturnType<typeof getCounter>>, TError = ErrorType<void>>(
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCounter>>, TError, TData>>
     request?: SecondParameter<typeof customInstance>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Returns the current hit counter value.
- */
-
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCounter>>, TError> }
+/** @summary Returns the current hit counter value. */
 export function useGetCounter<TData = Awaited<ReturnType<typeof getCounter>>, TError = ErrorType<void>>(
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCounter>>, TError, TData>>
     request?: SecondParameter<typeof customInstance>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCounter>>, TError> } {
   const queryOptions = getGetCounterQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCounter>>, TError>
   }
 
-  return { ...query, queryKey: queryOptions.queryKey }
+  return withQueryKey(query, queryOptions.queryKey)
 }
 
-/**
- * @summary Increments the hit counter and returns the new value.
- */
 export type incrementCounterResponse200 = {
   data: RedisCounter
   status: 200
@@ -166,18 +181,25 @@ export const getIncrementCounterUrl = () => {
   return `/api/v1/Redis/counter`
 }
 
-export const incrementCounter = async (options?: RequestInit): Promise<incrementCounterResponse> => {
+/**
+ * @summary Increments the hit counter and returns the new value.
+ */
+export const incrementCounter = async (
+  options?: Parameters<typeof customInstance>[1],
+): Promise<incrementCounterResponse> => {
   return customInstance<incrementCounterResponse>(getIncrementCounterUrl(), {
     ...options,
     method: 'POST',
   })
 }
 
+export const getIncrementCounterMutationKey = () => ['incrementCounter'] as const
+
 export const getIncrementCounterMutationOptions = <TError = ErrorType<void>, TContext = unknown>(options?: {
   mutation?: UseMutationOptions<Awaited<ReturnType<typeof incrementCounter>>, TError, void, TContext>
   request?: SecondParameter<typeof customInstance>
 }): UseMutationOptions<Awaited<ReturnType<typeof incrementCounter>>, TError, void, TContext> => {
-  const mutationKey = ['incrementCounter']
+  const mutationKey = getIncrementCounterMutationKey()
   const { mutation: mutationOptions, request: requestOptions } = options
     ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
       ? options
@@ -195,9 +217,7 @@ export type IncrementCounterMutationResult = NonNullable<Awaited<ReturnType<type
 
 export type IncrementCounterMutationError = ErrorType<void>
 
-/**
- * @summary Increments the hit counter and returns the new value.
- */
+/** @summary Increments the hit counter and returns the new value. */
 export const useIncrementCounter = <TError = ErrorType<void>, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<Awaited<ReturnType<typeof incrementCounter>>, TError, void, TContext>
@@ -207,9 +227,6 @@ export const useIncrementCounter = <TError = ErrorType<void>, TContext = unknown
 ): UseMutationResult<Awaited<ReturnType<typeof incrementCounter>>, TError, void, TContext> => {
   return useMutation(getIncrementCounterMutationOptions(options), queryClient)
 }
-/**
- * @summary Resets the hit counter to zero.
- */
 export type resetCounterResponse200 = {
   data: RedisCounter
   status: 200
@@ -233,18 +250,23 @@ export const getResetCounterUrl = () => {
   return `/api/v1/Redis/counter`
 }
 
-export const resetCounter = async (options?: RequestInit): Promise<resetCounterResponse> => {
+/**
+ * @summary Resets the hit counter to zero.
+ */
+export const resetCounter = async (options?: Parameters<typeof customInstance>[1]): Promise<resetCounterResponse> => {
   return customInstance<resetCounterResponse>(getResetCounterUrl(), {
     ...options,
     method: 'DELETE',
   })
 }
 
+export const getResetCounterMutationKey = () => ['resetCounter'] as const
+
 export const getResetCounterMutationOptions = <TError = ErrorType<void>, TContext = unknown>(options?: {
   mutation?: UseMutationOptions<Awaited<ReturnType<typeof resetCounter>>, TError, void, TContext>
   request?: SecondParameter<typeof customInstance>
 }): UseMutationOptions<Awaited<ReturnType<typeof resetCounter>>, TError, void, TContext> => {
-  const mutationKey = ['resetCounter']
+  const mutationKey = getResetCounterMutationKey()
   const { mutation: mutationOptions, request: requestOptions } = options
     ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
       ? options
@@ -262,9 +284,7 @@ export type ResetCounterMutationResult = NonNullable<Awaited<ReturnType<typeof r
 
 export type ResetCounterMutationError = ErrorType<void>
 
-/**
- * @summary Resets the hit counter to zero.
- */
+/** @summary Resets the hit counter to zero. */
 export const useResetCounter = <TError = ErrorType<void>, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<Awaited<ReturnType<typeof resetCounter>>, TError, void, TContext>
