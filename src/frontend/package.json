@@ -73,6 +73,9 @@
   "overrides": {
     "gaxios": {
       "rimraf": "6.1.6"
+    },
+    "orval": {
+      "js-yaml": "4.3.3"
     }
   }
 }
